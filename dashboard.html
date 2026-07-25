@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hannaky HelpDesk - Dashboard</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <!-- Estilos Globales -->
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-text">🚀 <span>Hannaky</span></div>
+            <div class="brand-sub">Tech Solutions</div>
+        </div>
+        <nav class="nav flex-column">
+            <a href="dashboard.html" class="nav-link active">
+                <i class="fas fa-chart-pie"></i> Dashboard
+            </a>
+            <a href="#" class="nav-link">
+                <i class="fas fa-ticket-alt"></i> Tickets
+                <span class="badge">6</span>
+            </a>
+            <a href="#" class="nav-link">
+                <i class="fas fa-folder"></i> Proyectos
+            </a>
+            <a href="#" class="nav-link">
+                <i class="fas fa-chart-bar"></i> Reportes
+            </a>
+            <a href="#" class="nav-link">
+                <i class="fas fa-cog"></i> Configuración
+            </a>
+        </nav>
+        <a href="index.html" class="logout-link">
+            <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+        </a>
+    </aside>
+
+    <!-- ========== OVERLAY ========== -->
+    <div id="sidebarOverlay" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);z-index:999;"></div>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="top-header">
+            <div class="d-flex align-items-center gap-3">
+                <button class="hamburger" id="hamburgerBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="page-title">
+                    <h1><span>Dashboard</span></h1>
+                    <small>👋 Bienvenida, Maria Maluche</small>
+                </div>
+            </div>
+            <div class="user-info">
+                <button class="btn-create-ticket">
+                    <i class="fas fa-plus-circle"></i> Crear Ticket
+                </button>
+                <div class="avatar">MP</div>
+                <div class="user-details">
+                    <div class="name">Maria Maluche</div>
+                    <div class="role">⚡ Administradora</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENIDO -->
+        <div class="content-area">
+
+            <!-- Tarjetas KPI -->
+            <div class="row g-4">
+                <div class="col-6 col-md-3">
+                    <div class="kpi-card border-electric-blue">
+                        <div class="kpi-icon">📊</div>
+                        <div class="kpi-label">Total Tickets</div>
+                        <div class="kpi-number">18</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="kpi-card border-raspberry-red">
+                        <div class="kpi-icon">🔴</div>
+                        <div class="kpi-label">Abiertos</div>
+                        <div class="kpi-number">6</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="kpi-card border-amber-yellow">
+                        <div class="kpi-icon">🟡</div>
+                        <div class="kpi-label">En Proceso</div>
+                        <div class="kpi-number">5</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="kpi-card border-emerald-green">
+                        <div class="kpi-icon">🟢</div>
+                        <div class="kpi-label">Cerrados</div>
+                        <div class="kpi-number">7</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Tickets -->
+            <div class="table-container">
+                <div class="table-header">
+                    <h5><i class="fas fa-ticket-alt"></i> Tickets Recientes</h5>
+                    <div class="d-flex gap-2 align-items-center flex-wrap">
+                        <input type="text" class="search-box" placeholder="🔍 Buscar ticket..." />
+                        <a href="#" class="btn-view-all">Ver todos →</a>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Título</th>
+                                <th>Categoría</th>
+                                <th>Prioridad</th>
+                                <th>Estado</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="ticket-id">#001</span></td>
+                                <td>Fallo en red de oficina principal</td>
+                                <td>🌐 Redes</td>
+                                <td><span class="badge-priority alta">Alta</span></td>
+                                <td><span class="badge-status abierto">● Abierto</span></td>
+                                <td>24/07/2026</td>
+                            </tr>
+                            <tr>
+                                <td><span class="ticket-id">#002</span></td>
+                                <td>Error en aplicación de nómina</td>
+                                <td>💻 Software</td>
+                                <td><span class="badge-priority media">Media</span></td>
+                                <td><span class="badge-status proceso">● En Proceso</span></td>
+                                <td>23/07/2026</td>
+                            </tr>
+                            <tr>
+                                <td><span class="ticket-id">#003</span></td>
+                                <td>Servidor de base de datos lento</td>
+                                <td>🖥️ Servidores</td>
+                                <td><span class="badge-priority baja">Baja</span></td>
+                                <td><span class="badge-status cerrado">● Cerrado</span></td>
+                                <td>22/07/2026</td>
+                            </tr>
+                            <tr>
+                                <td><span class="ticket-id">#004</span></td>
+                                <td>Impresora no responde en sala A</td>
+                                <td>🖨️ Hardware</td>
+                                <td><span class="badge-priority baja">Baja</span></td>
+                                <td><span class="badge-status cerrado">● Cerrado</span></td>
+                                <td>21/07/2026</td>
+                            </tr>
+                            <tr>
+                                <td><span class="ticket-id">#005</span></td>
+                                <td>Acceso denegado al sistema ERP</td>
+                                <td>💻 Software</td>
+                                <td><span class="badge-priority critica">Crítica</span></td>
+                                <td><span class="badge-status abierto">● Abierto</span></td>
+                                <td>24/07/2026</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- BOTÓN FLOTANTE MÓVIL -->
+    <button class="fab-mobile" id="fabBtn">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Scripts Globales -->
+    <script src="js/scripts.js"></script>
+</body>
+</html>
