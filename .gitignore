@@ -1,0 +1,18 @@
+# Configuracion privada
+.env
+.env.*
+*.ini
+
+# Dependencias de Composer
+/vendor/
+
+# Almacenamiento privado de adjuntos
+/hannaky-helpdesk-storage/
+/uploads/
+
+# Pruebas temporales
+/pruebas/
+
+# Archivos temporales
+*.log
+.DS_Store
