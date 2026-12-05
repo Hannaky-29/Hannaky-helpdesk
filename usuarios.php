@@ -76,8 +76,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Ingresa un correo electrónico válido.');
             }
 
-            if (strlen($password) < 8) {
-                throw new RuntimeException('La contraseña debe tener mínimo 8 caracteres.');
+            if (strlen($password) < 12) {
+                throw new RuntimeException('La contraseña debe tener mínimo 12 caracteres.');
             }
 
             if (!$idRol) {
@@ -135,8 +135,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Selecciona un rol.');
             }
 
-            if ($password !== '' && strlen($password) < 8) {
-                throw new RuntimeException('La nueva contraseña debe tener mínimo 8 caracteres.');
+            if ($password !== '' && strlen($password) < 12) {
+                throw new RuntimeException('La nueva contraseña debe tener mínimo 12 caracteres.');
             }
 
             $consulta = $conexion->prepare(
@@ -205,10 +205,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $consulta->execute([$nombre, $correo, $idRol, $id]);
             }
 
+            // Actualizar los datos de la sesión si se editó la cuenta actual.
             if ($id === $idActual) {
+                $consulta = $conexion->prepare(
+                    "SELECT r.nombre
+                     FROM usuarios u
+                     INNER JOIN roles r ON u.id_rol = r.id_rol
+                     WHERE u.id_usuario = ? AND u.activo = 1"
+                );
+
+                $consulta->execute([$id]);
+                $rolActualizado = $consulta->fetchColumn();
+
+                if (!$rolActualizado) {
+                    $_SESSION = [];
+                    session_regenerate_id(true);
+                    header('Location: logout.php');
+                    exit;
+                }
+
                 $_SESSION['nombre'] = $nombre;
                 $_SESSION['correo'] = $correo;
-                $_SESSION['rol'] = 'Administrador';
+                $_SESSION['rol'] = $rolActualizado;
+
+                session_regenerate_id(true);
+
+                $_SESSION['mensaje_usuarios'] = 'Usuario actualizado correctamente.';
+
+                // Si perdió el rol de administrador, ya no puede permanecer en Usuarios.
+                if ($rolActualizado !== 'Administrador') {
+                    header('Location: dashboard.php');
+                    exit;
+                }
             }
 
             $_SESSION['mensaje_usuarios'] = 'Usuario actualizado correctamente.';
@@ -346,7 +374,7 @@ $iniciales = mb_strtoupper(mb_substr($iniciales, 0, 2));
             <div class="avatar"><?= escapar($iniciales) ?></div>
             <div class="user-details">
                 <div class="name"><?= escapar($nombreActual) ?></div>
-                <div class="role">Administrador</div>
+                <div class="role"><?= escapar($_SESSION['rol']) ?></div>
             </div>
         </div>
     </header>
@@ -420,10 +448,10 @@ $iniciales = mb_strtoupper(mb_substr($iniciales, 0, 2));
 
                             <input class="form-control" type="password"
                                    id="password" name="password"
-                                   minlength="8"
+                                   minlength="12"
                                    <?= $usuarioEditar ? '' : 'required' ?>
                                    autocomplete="new-password"
-                                   placeholder="<?= $usuarioEditar ? 'Dejar vacío para conservarla' : 'Mínimo 8 caracteres' ?>">
+                                   placeholder="<?= $usuarioEditar ? 'Dejar vacío para conservarla' : 'Mínimo 12 caracteres' ?>">
                         </div>
 
                     </div>

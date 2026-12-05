@@ -137,35 +137,29 @@ try {
             $consulta->execute();
             $estadoProceso = $consulta->fetchColumn();
 
-            if ($estadoProceso) {
+            if ($estadoProceso && $ticket['estado'] === 'Abierto') {
+                $estadoAnterior = (int) $ticket['id_estado'];
+
                 $consulta = $conexion->prepare(
-                    "SELECT id_estado FROM tickets WHERE id_ticket = ?"
+                    "UPDATE tickets SET id_estado = ? WHERE id_ticket = ?"
                 );
-                $consulta->execute([$idTicket]);
-                $estadoActual = (int) $consulta->fetchColumn();
 
-                if ($estadoActual === 1) {
-                    $consulta = $conexion->prepare(
-                        "UPDATE tickets SET id_estado = ? WHERE id_ticket = ?"
-                    );
+                $consulta->execute([$estadoProceso, $idTicket]);
 
-                    $consulta->execute([$estadoProceso, $idTicket]);
+                $consulta = $conexion->prepare(
+                    "INSERT INTO historial_estados
+                     (id_ticket, id_estado_anterior, id_estado_nuevo,
+                      id_usuario, comentario)
+                     VALUES (?, ?, ?, ?, ?)"
+                );
 
-                    $consulta = $conexion->prepare(
-                        "INSERT INTO historial_estados
-                         (id_ticket, id_estado_anterior, id_estado_nuevo,
-                          id_usuario, comentario)
-                         VALUES (?, ?, ?, ?, ?)"
-                    );
-
-                    $consulta->execute([
-                        $idTicket,
-                        $estadoActual,
-                        $estadoProceso,
-                        $idUsuario,
-                        'Ticket asignado a un técnico'
-                    ]);
-                }
+                $consulta->execute([
+                    $idTicket,
+                    $estadoAnterior,
+                    $estadoProceso,
+                    $idUsuario,
+                    'Ticket asignado a un técnico'
+                ]);
             }
         }
 
@@ -195,6 +189,29 @@ try {
             }
 
             $estadoAnterior = (int) $ticket['id_estado'];
+            $nombreEstadoAnterior = $ticket['estado'];
+            $nombreEstadoNuevo = $nuevoEstado['nombre'];
+
+            // Flujo permitido de estados del ticket.
+            $transicionesPermitidas = [
+                'Abierto' => ['En proceso'],
+                'En proceso' => ['Pendiente', 'Resuelto'],
+                'Pendiente' => ['En proceso', 'Resuelto'],
+                'Resuelto' => ['En proceso', 'Cerrado'],
+                'Cerrado' => []
+            ];
+
+            $estadosPermitidos = $transicionesPermitidas[$nombreEstadoAnterior] ?? [];
+
+            if (
+                $nombreEstadoAnterior !== $nombreEstadoNuevo &&
+                !in_array($nombreEstadoNuevo, $estadosPermitidos, true)
+            ) {
+                throw new RuntimeException(
+                    'No se permite cambiar el estado de '
+                    . $nombreEstadoAnterior . ' a ' . $nombreEstadoNuevo . '.'
+                );
+            }
 
             if ($estadoAnterior !== (int) $nuevoEstado['id_estado']) {
                 $consulta = $conexion->prepare(

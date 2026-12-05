@@ -7,8 +7,7 @@ if (!isset($_SESSION['id_usuario'])) {
     exit;
 }
 
-require_once __DIR__ . '/config/database.php';
-
+// Cargar la conexión una sola vez.
 $conexion = require __DIR__ . '/config/database.php';
 
 function escapar($valor): string
@@ -152,9 +151,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
         // Almacenamiento fuera de la carpeta pública.
         $directorio = dirname(__DIR__) . '/hannaky-helpdesk-storage/adjuntos';
 
-        if (!is_dir($directorio) &&
+        if (
+            !is_dir($directorio) &&
             !mkdir($directorio, 0700, true) &&
-            !is_dir($directorio)) {
+            !is_dir($directorio)
+        ) {
             throw new RuntimeException('No fue posible preparar el almacenamiento de archivos.');
         }
 
