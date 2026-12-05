@@ -1,3 +1,4 @@
+
 -- Hannaky HelpDesk
 -- Esquema inicial para MariaDB
 -- Base de datos: hannaky_helpdesk
@@ -5,11 +6,19 @@
 
 USE hannaky_helpdesk;
 
+-- =========================================
+-- TABLA: ROLES
+-- =========================================
+
 CREATE TABLE IF NOT EXISTS roles (
     id_rol INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(30) NOT NULL UNIQUE,
     descripcion VARCHAR(150) NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =========================================
+-- TABLA: USUARIOS
+-- =========================================
 
 CREATE TABLE IF NOT EXISTS usuarios (
     id_usuario INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -26,12 +35,20 @@ CREATE TABLE IF NOT EXISTS usuarios (
     INDEX idx_usuarios_activo (activo)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- =========================================
+-- TABLA: CATEGORIAS
+-- =========================================
+
 CREATE TABLE IF NOT EXISTS categorias (
     id_categoria INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(50) NOT NULL UNIQUE,
     descripcion VARCHAR(200) NULL,
     activo TINYINT(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =========================================
+-- TABLA: PRIORIDADES
+-- =========================================
 
 CREATE TABLE IF NOT EXISTS prioridades (
     id_prioridad INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -41,11 +58,19 @@ CREATE TABLE IF NOT EXISTS prioridades (
     CONSTRAINT chk_prioridades_nivel CHECK (nivel BETWEEN 1 AND 4)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- =========================================
+-- TABLA: ESTADOS
+-- =========================================
+
 CREATE TABLE IF NOT EXISTS estados (
     id_estado INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(30) NOT NULL UNIQUE,
     descripcion VARCHAR(150) NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =========================================
+-- TABLA: TICKETS
+-- =========================================
 
 CREATE TABLE IF NOT EXISTS tickets (
     id_ticket INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -83,6 +108,10 @@ CREATE TABLE IF NOT EXISTS tickets (
     INDEX idx_tickets_fecha (fecha_creacion)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- =========================================
+-- TABLA: COMENTARIOS
+-- =========================================
+
 CREATE TABLE IF NOT EXISTS comentarios (
     id_comentario INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     id_ticket INT UNSIGNED NOT NULL,
@@ -98,6 +127,10 @@ CREATE TABLE IF NOT EXISTS comentarios (
     INDEX idx_comentarios_ticket_fecha (id_ticket, fecha_creacion),
     INDEX idx_comentarios_usuario (id_usuario)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =========================================
+-- TABLA: ADJUNTOS
+-- =========================================
 
 CREATE TABLE IF NOT EXISTS adjuntos (
     id_adjunto INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -117,6 +150,10 @@ CREATE TABLE IF NOT EXISTS adjuntos (
     INDEX idx_adjuntos_ticket (id_ticket),
     INDEX idx_adjuntos_usuario (id_usuario)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =========================================
+-- TABLA: HISTORIAL DE ESTADOS
+-- =========================================
 
 CREATE TABLE IF NOT EXISTS historial_estados (
     id_historial INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -142,7 +179,22 @@ CREATE TABLE IF NOT EXISTS historial_estados (
     INDEX idx_historial_usuario (id_usuario)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Datos iniciales de catálogo.
+-- =========================================
+-- TABLA: CONFIGURACION DEL SISTEMA
+-- =========================================
+
+CREATE TABLE IF NOT EXISTS configuracion_sistema (
+    id_configuracion TINYINT UNSIGNED PRIMARY KEY,
+    nombre_sistema VARCHAR(100) NOT NULL,
+    correo_soporte VARCHAR(150) NULL,
+    fecha_actualizacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =========================================
+-- DATOS INICIALES DE CATALOGOS
+-- =========================================
+
 INSERT IGNORE INTO roles (nombre, descripcion) VALUES
 ('Administrador', 'Administra la plataforma, usuarios y asignaciones'),
 ('Tecnico', 'Atiende y actualiza los tickets asignados'),
@@ -167,6 +219,19 @@ INSERT IGNORE INTO estados (nombre, descripcion) VALUES
 ('Resuelto', 'Se registró una solución'),
 ('Cerrado', 'La atención fue finalizada');
 
+-- =========================================
+-- CONFIGURACION INICIAL
+-- =========================================
+
+INSERT IGNORE INTO configuracion_sistema
+    (id_configuracion, nombre_sistema, correo_soporte)
+VALUES
+    (1, 'Hannaky HelpDesk', NULL);
+
+-- =========================================
+-- USUARIO ADMINISTRADOR
+-- =========================================
+
 -- No se crea ningún usuario administrador aquí.
--- Los usuarios se registrarán posteriormente desde el flujo seguro de la aplicación,
--- generando password_hash con password_hash() de PHP.
+-- Los usuarios se registrarán posteriormente desde el flujo seguro
+-- de la aplicación, generando password_hash con password_hash() de PHP.
