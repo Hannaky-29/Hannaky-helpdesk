@@ -2,5 +2,7 @@
     "require": {
         "phpoffice/phpspreadsheet": "^5.12",
         "dompdf/dompdf": "^3.1"
-    }
+    },
+    "name": "hannaky/helpdesk",
+    "description": "Sistema web de gestión de tickets de soporte técnico"
 }
